@@ -1,0 +1,404 @@
+
+<style>
+  * { box-sizing: border-box; }
+  .num-ctrl { display: flex; align-items: center; gap: 6px; }
+  .num-ctrl button { width: 28px; height: 28px; border-radius: 6px; border: 0.5px solid var(--color-border-secondary); background: var(--color-background-primary); color: var(--color-text-primary); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .num-ctrl button:hover { background: var(--color-background-secondary); }
+  .num-ctrl .disp { font-size: 17px; font-weight: 500; color: var(--color-text-primary); min-width: 48px; text-align: center; }
+  .ctrl-wrap { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 14px; }
+  .ctrl-block { display: flex; flex-direction: column; gap: 6px; }
+  .ctrl-lbl { font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+  .ctrl-hint { font-size: 10px; color: var(--color-text-tertiary); }
+  .metric-row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin: 14px 0; }
+  .mc { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 14px; }
+  .mc-lbl { font-size: 10px; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .mc-val { font-size: 19px; font-weight: 500; color: var(--color-text-primary); }
+  .mc-sub { font-size: 11px; color: var(--color-text-secondary); margin-top: 3px; }
+  .sec-lbl { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-secondary); margin: 20px 0 8px; }
+  .chart-wrap { position: relative; width: 100%; height: 230px; }
+  .chart-wrap2 { position: relative; width: 100%; height: 240px; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .tbl th { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-secondary); padding: 6px 8px; text-align: right; border-bottom: 0.5px solid var(--color-border-secondary); }
+  .tbl th:first-child { text-align: left; }
+  .tbl td { padding: 8px 8px; text-align: right; border-bottom: 0.5px solid var(--color-border-tertiary); color: var(--color-text-primary); font-size: 12px; }
+  .tbl td:first-child { text-align: left; font-weight: 500; }
+  .tbl tr:last-child td { border-bottom: none; }
+  .row-total td { background: var(--color-background-secondary); font-weight: 500; }
+  .row-now td { background: rgba(239,159,39,0.12); }
+  .row-sel td { background: var(--color-background-info); font-weight: 500; }
+  .tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 4px; font-weight: 500; margin-left: 4px; }
+  .t-now { background:#FAEEDA; color:#633806; }
+  .t-sel { background:#E6F1FB; color:#0C447C; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 8px; }
+  .ld { width: 10px; height: 10px; border-radius: 2px; display: inline-block; vertical-align: middle; margin-right: 3px; }
+  .multip-row { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 8px; margin-top: 4px; }
+  .mp { border-radius: var(--border-radius-md); padding: 10px; border: 0.5px solid var(--color-border-tertiary); text-align: center; }
+  .mp-lbl { font-size: 10px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .mp-val { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .mp-tag { font-size: 10px; color: var(--color-text-tertiary); margin-top: 3px; }
+  .badge { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 5px; font-weight: 500; }
+  .b-g { background:#E1F5EE; color:#085041; }
+  .b-b { background:#E6F1FB; color:#0C447C; }
+  .b-a { background:#FAEEDA; color:#633806; }
+  .note { font-size: 11px; color: var(--color-text-tertiary); border-left: 2px solid var(--color-border-secondary); padding-left: 10px; margin-top: 14px; line-height: 1.6; }
+  .seg-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin: 14px 0; }
+  .seg-card { border-radius: var(--border-radius-md); padding: 12px 14px; border: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); }
+  .seg-name { font-size: 11px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; }
+  .seg-row { display: flex; justify-content: space-between; font-size: 11px; margin: 3px 0; }
+  .seg-lbl { color: var(--color-text-secondary); }
+  .seg-val { font-weight: 500; color: var(--color-text-primary); }
+</style>
+
+<div style="padding:0 0 8px;">
+
+  <div class="ctrl-wrap">
+    <div class="ctrl-block">
+      <div class="ctrl-lbl">Clientes</div>
+      <div class="num-ctrl">
+        <button id="c-">−</button>
+        <div class="disp" id="d-c">5</div>
+        <button id="c+">+</button>
+      </div>
+      <div class="ctrl-hint">passo: 1 cliente</div>
+    </div>
+    <div class="ctrl-block">
+      <div class="ctrl-lbl">Ticket médio (MRR)</div>
+      <div class="num-ctrl">
+        <button id="tm-">−</button>
+        <div class="disp" id="d-tm">R$14k</div>
+        <button id="tm+">+</button>
+      </div>
+      <div class="ctrl-hint">passo: R$1.000</div>
+    </div>
+    <div class="ctrl-block">
+      <div class="ctrl-lbl">Margem bruta</div>
+      <div class="num-ctrl">
+        <button id="gm-">−</button>
+        <div class="disp" id="d-gm">65%</div>
+        <button id="gm+">+</button>
+      </div>
+      <div class="ctrl-hint">passo: 5%</div>
+    </div>
+  </div>
+
+  <div class="metric-row">
+    <div class="mc"><div class="mc-lbl">MRR</div><div class="mc-val" id="v-mrr">—</div><div class="mc-sub" id="s-mrr">—</div></div>
+    <div class="mc"><div class="mc-lbl">ARR</div><div class="mc-val" id="v-arr">—</div><div class="mc-sub">receita anual</div></div>
+    <div class="mc"><div class="mc-lbl">Gross Profit</div><div class="mc-val" id="v-gp">—</div><div class="mc-sub" id="s-gp">—</div></div>
+    <div class="mc"><div class="mc-lbl">EBITDA est.</div><div class="mc-val" id="v-eb">—</div><div class="mc-sub">~35% do GP</div></div>
+  </div>
+
+  <div class="sec-lbl">Universo bottom-up por segmento</div>
+  <div class="seg-grid" id="seg-grid"></div>
+
+  <div class="sec-lbl">Curva de Gross Profit por margem</div>
+  <div class="legend">
+    <span><span class="ld" style="background:#1D9E75;"></span>80%</span>
+    <span><span class="ld" style="background:#5DCAA5;"></span>70%</span>
+    <span><span class="ld" style="background:#378ADD;"></span>60%</span>
+    <span><span class="ld" style="background:#7F77DD;"></span>50%</span>
+    <span><span class="ld" style="background:#D85A30;"></span>40%</span>
+    <span style="margin-left:6px;"><span class="ld" style="background:#EF9F27;border-radius:50%;"></span>agora (5 cli)</span>
+    <span><span class="ld" style="background:#7F77DD;border-radius:50%;"></span>selecionado</span>
+  </div>
+  <div class="chart-wrap"><canvas id="ch1"></canvas></div>
+
+  <div class="sec-lbl">Tabela de sensibilidade — Gross Profit anual</div>
+  <div style="overflow-x:auto;">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Cenário</th><th>MRR</th><th>ARR</th>
+          <th>GM 40%</th><th>GM 50%</th><th>GM 60%</th><th>GM 70%</th><th>GM 80%</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="sec-lbl">Valuation indicativo — múltiplos de ARR (cenário selecionado)</div>
+  <div class="multip-row" id="multips"></div>
+
+  <div class="sec-lbl">GP · EBITDA · COGS por faixa de margem (cenário selecionado)</div>
+  <div class="legend">
+    <span><span class="ld" style="background:#1D9E75;"></span>Gross Profit</span>
+    <span><span class="ld" style="background:#378ADD;"></span>EBITDA est.</span>
+    <span><span class="ld" style="background:#EF9F27;"></span>COGS</span>
+  </div>
+  <div class="chart-wrap2"><canvas id="ch2"></canvas></div>
+
+  <div class="note" id="note"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const isDark = matchMedia('(prefers-color-scheme: dark)').matches;
+const tc = isDark ? '#c2c0b6' : '#3d3d3a';
+const gc = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+
+let C = 5, TM = 14000, GM = 65;
+
+const GMS = [0.40, 0.50, 0.60, 0.70, 0.80];
+const GM_COLORS = ['#D85A30','#7F77DD','#378ADD','#5DCAA5','#1D9E75'];
+const GM_LABELS = ['40%','50%','60%','70%','80%'];
+const MILESTONES = [5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 350, 500, 700];
+
+// ── SEGMENTOS NOVOS ──────────────────────────────────────────────────────────
+// Agropecuária: produtores, cooperativas, agroindústrias, frigoríficos, laticínios
+//   - ~12.300 empresas de agronegócio (Econodata)
+//   - + ~8.148 laticínios (CNAE C-1052) + ~6.000 frigoríficos/abatedouros estimados
+//   TAM bruto: ~26.000 | SAM (~15%, maturidade digital mais baixa): ~3.900 | SOM (~1%): ~390
+//
+// Consumer Goods (alimentos e bebidas embalados):
+//   - 317.620 fabricação produtos alimentícios + 160.000 bebidas (Econodata C-10+C-11 = ~478k total)
+//   - Filtro: fabricantes com produto embalado, marca própria, canal de vendas digital
+//   TAM: ~478.000 | SAM (~8%): ~38.000 | SOM (~1%): ~380
+//
+// E-commerce:
+//   - 1,9M lojas virtuais no Brasil (BigDataCorp/ABComm 2024)
+//   - Filtro SAM: lojas com faturamento >R$500k/ano, time de marketing, +10 SKUs = ~5% = ~95.000
+//   TAM: ~1.900.000 | SAM (~5%): ~95.000 | SOM (~1%): ~950
+//
+// Wellness (suplementos, produtos naturais, bem-estar):
+//   - ~9.911 empresas diretas (Econodata "produtos naturais")
+//   - + suplementos, academia/fitness, terapias = ~25.000 estimado
+//   TAM: ~25.000 | SAM (~12%): ~3.000 | SOM (~1%): ~300
+
+const SEGMENTS = [
+  {
+    name: '🌾 Agropecuária',
+    note: 'Produtores, cooperativas,\nfrigoríficos, laticínios',
+    tam: 26000,
+    samPct: 0.15,
+    somPct: 0.01,
+    color: '#1D9E75',
+    source: 'Econodata CNAE A-01, C-10 + C-1052',
+  },
+  {
+    name: '🥫 Consumer Goods',
+    note: 'Alimentos e bebidas\nembalados / marcas próprias',
+    tam: 478000,
+    samPct: 0.08,
+    somPct: 0.01,
+    color: '#EF9F27',
+    source: 'Econodata CNAE C-10 + C-11 (~478k)',
+  },
+  {
+    name: '🛒 E-commerce',
+    note: 'Marcas que vendem online\n(D2C, omnichannel, marketplace)',
+    tam: 1900000,
+    samPct: 0.05,
+    somPct: 0.01,
+    color: '#378ADD',
+    source: 'BigDataCorp / ABComm 2024 (1,9M lojas)',
+  },
+  {
+    name: '🌿 Wellness',
+    note: 'Suplementos, produtos\nnaturais, bem-estar',
+    tam: 25000,
+    samPct: 0.12,
+    somPct: 0.01,
+    color: '#7F77DD',
+    source: 'Econodata + estimativa suplementos',
+  },
+];
+
+const fmt = n => {
+  const a = Math.abs(n);
+  if (a >= 1e6) return 'R$' + (n/1e6).toFixed(1) + 'M';
+  if (a >= 1e3) return 'R$' + Math.round(n/1e3) + 'k';
+  return 'R$' + Math.round(n);
+};
+const fmtN = n => n >= 1e6 ? (n/1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n/1e3) + 'k' : n;
+
+// Renderizar cards de segmentos
+function renderSegCards() {
+  const grid = document.getElementById('seg-grid');
+  const totalTAM = SEGMENTS.reduce((s,x)=>s+x.tam, 0);
+  const totalSAM = SEGMENTS.reduce((s,x)=>s+Math.round(x.tam*x.samPct), 0);
+  const totalSOM = SEGMENTS.reduce((s,x)=>s+Math.round(x.tam*x.samPct*x.somPct/x.samPct*x.samPct/x.samPct*x.somPct/x.samPct*x.samPct), 0);
+  // simplify: SOM = TAM * somPct * samPct / samPct = TAM * somPct ... na verdade SOM = SAM * 1%
+  const segs = SEGMENTS.map(s => ({
+    ...s,
+    sam: Math.round(s.tam * s.samPct),
+    som: Math.round(s.tam * s.samPct * 0.01),
+  }));
+  const totTAM = segs.reduce((a,s)=>a+s.tam,0);
+  const totSAM = segs.reduce((a,s)=>a+s.sam,0);
+  const totSOM = segs.reduce((a,s)=>a+s.som,0);
+
+  grid.innerHTML = segs.map(s => `
+    <div class="seg-card" style="border-top: 3px solid ${s.color};">
+      <div class="seg-name">${s.name}</div>
+      <div class="seg-row"><span class="seg-lbl">TAM</span><span class="seg-val">${fmtN(s.tam)} empresas</span></div>
+      <div class="seg-row"><span class="seg-lbl">SAM (~${Math.round(s.samPct*100)}%)</span><span class="seg-val">${fmtN(s.sam)} empresas</span></div>
+      <div class="seg-row"><span class="seg-lbl">SOM (1% SAM)</span><span class="seg-val">${fmtN(s.som)} empresas</span></div>
+      <div class="seg-row" style="margin-top:6px; border-top: 0.5px solid var(--color-border-tertiary); padding-top:6px;">
+        <span class="seg-lbl">ARR pot. SOM</span>
+        <span class="seg-val" style="color:${s.color};">${fmt(s.som * 14000 * 12)}</span>
+      </div>
+      <div style="font-size:9px; color:var(--color-text-tertiary); margin-top:4px;">${s.source}</div>
+    </div>
+  `).join('') + `
+    <div class="seg-card" style="border-top: 3px solid var(--color-border-secondary); background: var(--color-background-secondary);">
+      <div class="seg-name">📊 Total consolidado</div>
+      <div class="seg-row"><span class="seg-lbl">TAM total</span><span class="seg-val">${fmtN(totTAM)}</span></div>
+      <div class="seg-row"><span class="seg-lbl">SAM total</span><span class="seg-val">${fmtN(totSAM)}</span></div>
+      <div class="seg-row"><span class="seg-lbl">SOM total (1%)</span><span class="seg-val">${fmtN(totSOM)}</span></div>
+      <div class="seg-row" style="margin-top:6px; border-top: 0.5px solid var(--color-border-tertiary); padding-top:6px;">
+        <span class="seg-lbl">ARR pot. SOM</span>
+        <span class="seg-val" style="color:var(--color-text-success); font-weight:500;">${fmt(totSOM * 14000 * 12)}</span>
+      </div>
+      <div style="font-size:9px; color:var(--color-text-tertiary); margin-top:4px;">TM R$14k × 12 meses</div>
+    </div>
+  `;
+}
+renderSegCards();
+
+function getRows() {
+  const selMRR = C * TM;
+  const rows = MILESTONES.map(n => ({
+    mrr: n * TM, tag: n === 5 ? 'now' : null, lbl: n + ' cli' + (n === 5 ? ' (agora)' : '')
+  }));
+  if (!MILESTONES.includes(C)) {
+    rows.push({ mrr: selMRR, tag: 'sel', lbl: C + ' cli (sel.)' });
+    rows.sort((a,b) => a.mrr - b.mrr);
+  }
+  return rows;
+}
+
+const ch1 = new Chart(document.getElementById('ch1'), {
+  type: 'line',
+  data: { labels: [], datasets: [] },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + fmt(ctx.parsed.y * 1e6) + ' GP/ano' } } },
+    scales: {
+      x: { ticks: { color: tc, font: { size: 10 }, maxRotation: 45, autoSkip: true, maxTicksLimit: 12 }, grid: { display: false } },
+      y: { ticks: { color: tc, font: { size: 11 }, callback: v => 'R$' + v + 'M' }, grid: { color: gc } }
+    }
+  }
+});
+
+const ch2 = new Chart(document.getElementById('ch2'), {
+  type: 'bar',
+  data: {
+    labels: GM_LABELS,
+    datasets: [
+      { label:'Gross Profit', data:[], backgroundColor:'#1D9E75', borderRadius:4, borderSkipped:false },
+      { label:'EBITDA', data:[], backgroundColor:'#378ADD', borderRadius:4, borderSkipped:false },
+      { label:'COGS', data:[], backgroundColor:'#EF9F27', borderRadius:4, borderSkipped:false },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + fmt(ctx.parsed.y * 1e6) } } },
+    scales: {
+      x: { ticks: { color: tc, font: { size: 12 } }, grid: { display: false } },
+      y: { ticks: { color: tc, font: { size: 11 }, callback: v => 'R$' + v + 'M' }, grid: { color: gc } }
+    }
+  }
+});
+
+function render() {
+  const selMRR = C * TM;
+  const selARR = selMRR * 12;
+  const selGP  = selARR * GM / 100;
+  const selEB  = selGP * 0.35;
+
+  document.getElementById('v-mrr').textContent = fmt(selMRR);
+  document.getElementById('v-arr').textContent = fmt(selARR);
+  document.getElementById('v-gp').textContent  = fmt(selGP);
+  document.getElementById('v-eb').textContent  = fmt(selEB);
+  document.getElementById('s-mrr').textContent = C + ' × R$' + (TM/1000).toFixed(0) + 'k/mês';
+  document.getElementById('s-gp').textContent  = 'margem ' + GM + '%';
+
+  const rows = getRows();
+
+  ch1.data.labels = rows.map(r => r.lbl);
+  ch1.data.datasets = GMS.map((g, i) => ({
+    label: GM_LABELS[i],
+    data: rows.map(r => parseFloat((r.mrr * 12 * g / 1e6).toFixed(3))),
+    borderColor: GM_COLORS[i],
+    backgroundColor: 'transparent',
+    tension: 0.35,
+    borderWidth: 2,
+    pointBackgroundColor: rows.map(r =>
+      r.tag === 'now' ? '#EF9F27' :
+      r.tag === 'sel' ? '#7F77DD' : GM_COLORS[i]),
+    pointRadius: rows.map(r => ['now','sel'].includes(r.tag) ? 7 : 3),
+  }));
+  ch1.update('none');
+
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  rows.forEach(r => {
+    const arr = r.mrr * 12;
+    const tr = document.createElement('tr');
+    if      (r.tag === 'now') tr.className = 'row-now';
+    else if (r.tag === 'sel') tr.className = 'row-sel';
+
+    const td0 = document.createElement('td');
+    td0.innerHTML = r.lbl + (r.tag === 'now' ? '<span class="tag t-now">agora</span>' : r.tag === 'sel' ? '<span class="tag t-sel">selecionado</span>' : '');
+    tr.appendChild(td0);
+
+    [r.mrr, arr].forEach(v => {
+      const td = document.createElement('td');
+      td.textContent = fmt(v);
+      tr.appendChild(td);
+    });
+
+    GMS.forEach(g => {
+      const td = document.createElement('td');
+      const val = arr * g;
+      td.textContent = fmt(val);
+      if (val >= 50e6)      td.style.background = isDark ? 'rgba(29,158,117,0.22)' : 'rgba(29,158,117,0.13)';
+      else if (val >= 10e6) td.style.background = isDark ? 'rgba(29,158,117,0.10)' : 'rgba(29,158,117,0.06)';
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+
+  const mDiv = document.getElementById('multips');
+  mDiv.innerHTML = '';
+  [3,5,8,10,15].forEach(m => {
+    const val = selARR * m;
+    const cls = m <= 4 ? 'b-a' : m <= 8 ? 'b-b' : 'b-g';
+    const tier = m <= 4 ? 'conservador' : m <= 8 ? 'base' : 'otimista';
+    mDiv.innerHTML += `<div class="mp">
+      <div class="mp-lbl">${m}× ARR</div>
+      <div class="mp-val">${fmt(val)}</div>
+      <div class="mp-tag"><span class="badge ${cls}">${tier}</span></div>
+    </div>`;
+  });
+
+  ch2.data.datasets[0].data = GMS.map(g => parseFloat((selARR * g / 1e6).toFixed(3)));
+  ch2.data.datasets[1].data = GMS.map(g => parseFloat((selARR * g * 0.35 / 1e6).toFixed(3)));
+  ch2.data.datasets[2].data = GMS.map(g => parseFloat((selARR * (1 - g) / 1e6).toFixed(3)));
+  ch2.update('none');
+
+  const segs = SEGMENTS.map(s => ({ ...s, sam: Math.round(s.tam * s.samPct), som: Math.round(s.tam * s.samPct * 0.01) }));
+  const totSOM = segs.reduce((a,s) => a + s.som, 0);
+  const totSAM = segs.reduce((a,s) => a + s.sam, 0);
+
+  const gmTier = GM >= 70 ? 'excelente — sustenta 8–15× ARR' :
+                 GM >= 60 ? 'boa — 5–10× ARR defensáveis' :
+                 GM >= 50 ? 'razoável — pressione COGS para 60%+' : 'baixa — revise infra e APIs';
+
+  document.getElementById('note').textContent =
+    `Segmentos: Agropecuária · Consumer Goods (alimentos/bebidas) · E-commerce · Wellness. ` +
+    `TAM total: ~2,4M empresas | SAM total: ~${fmtN(totSAM)} empresas | SOM (1% SAM): ~${fmtN(totSOM)} empresas. ` +
+    `ARR potencial no SOM com R$14k TM: ${fmt(totSOM * 14000 * 12)}. ` +
+    `Cenário selecionado: ${C} clientes × R$${(TM/1000).toFixed(0)}k = ${fmt(selMRR)} MRR / ${fmt(selARR)} ARR. ` +
+    `GP ${fmt(selGP)} (${GM}% margem) → ${gmTier}. Valuation 5× = ${fmt(selARR*5)} | 10× = ${fmt(selARR*10)}.`;
+}
+
+function btn(id, fn) { document.getElementById(id).addEventListener('click', fn); }
+btn('c-',  () => { if(C>1)       { C--;    document.getElementById('d-c').textContent  = C;                        render(); } });
+btn('c+',  () => { if(C<700)     { C++;    document.getElementById('d-c').textContent  = C;                        render(); } });
+btn('tm-', () => { if(TM>1000)   { TM-=1000; document.getElementById('d-tm').textContent = 'R$'+(TM/1000)+'k';   render(); } });
+btn('tm+', () => { if(TM<100000) { TM+=1000; document.getElementById('d-tm').textContent = 'R$'+(TM/1000)+'k';   render(); } });
+btn('gm-', () => { if(GM>40)     { GM-=5;  document.getElementById('d-gm').textContent  = GM+'%';                 render(); } });
+btn('gm+', () => { if(GM<80)     { GM+=5;  document.getElementById('d-gm').textContent  = GM+'%';                 render(); } });
+render();
+</script>
